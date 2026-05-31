@@ -30,10 +30,26 @@ If the GoStarter repository is publicly available, install the binary with:
 go install github.com/azmiagr/gostarter@latest
 ```
 
-Make sure your Go binary directory is available in `PATH`. It is usually:
+This command works on macOS, Linux, and Windows as long as Go and Git are installed.
+
+Make sure your Go binary directory is available in `PATH`.
+
+On macOS and Linux, it is usually:
 
 ```bash
 $(go env GOPATH)/bin
+```
+
+On Windows, check your GOPATH with:
+
+```powershell
+go env GOPATH
+```
+
+Then add the `bin` directory inside that path to your user `PATH`. For example:
+
+```text
+C:\Users\<username>\go\bin
 ```
 
 Verify the installation:
@@ -97,6 +113,8 @@ cd auth-service
 make run
 ```
 
+On Windows, `make run` requires `make` to be installed. If you do not use `make` on Windows, run the generated project with the equivalent Go command or follow the commands defined in the generated project's `Makefile`.
+
 ## Command Options
 
 The `new` command supports these flags:
@@ -142,6 +160,7 @@ When you run `gostarter new`, GoStarter will:
 
 - `project-name` must be a simple folder name, such as `auth-service`. Do not use paths like `services/auth-service`.
 - The target directory must not already exist. GoStarter stops if a folder with the same name is found.
+- GoStarter itself can be installed with `go install` on macOS, Linux, and Windows. The generated project's helper commands may still depend on tools provided by the template, such as `make`.
 - If the initial commit fails, make sure your git name and email are configured:
 
 ```bash
