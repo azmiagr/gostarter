@@ -34,11 +34,14 @@ This command works on macOS, Linux, and Windows as long as Go and Git are instal
 
 Make sure your Go binary directory is available in `PATH`.
 
-On macOS and Linux, it is usually:
+On macOS and Linux, add it to your shell profile (for `zsh`, that's `~/.zshrc`) with an **append**, not a replace, so you don't lose the existing `PATH` entries (including the one that makes the `go` command itself work):
 
 ```bash
-$(go env GOPATH)/bin
+echo 'export PATH="$PATH:$(go env GOPATH)/bin"' >> ~/.zshrc
+source ~/.zshrc
 ```
+
+> **Troubleshooting:** if `gostarter` still isn't found, or if `go version` stops working *after* editing your shell profile, you likely overwrote `PATH` instead of appending to it (for example `export PATH=$(go env GOPATH)/bin`, without `$PATH:` in front). That drops the directory containing the `go` binary itself (e.g. `/usr/local/go/bin` or your Homebrew Go path) from `PATH`. Fix it by re-adding that directory alongside the Go bin directory, always using `$PATH:` so nothing gets dropped.
 
 On Windows, check your GOPATH with:
 
@@ -97,10 +100,22 @@ gostarter --help
 Main command format:
 
 ```bash
-gostarter new <project-name> --module <go-module-path>
+gostarter new <project-name> [--module <go-module-path>]
 ```
 
-Example:
+`--module` is optional. If you omit it, GoStarter builds the module path automatically as `github.com/<github-username>/<project-name>`, detecting your GitHub username in this order:
+
+1. `gh api user -q .login`, if the [GitHub CLI](https://cli.github.com/) is installed and you're logged in (`gh auth login`).
+2. `git config user.name`, as a fallback.
+3. An interactive prompt asking you to type your GitHub username, if neither of the above is available.
+
+Example without `--module` (module path becomes `github.com/<detected-username>/auth-service`):
+
+```bash
+gostarter new auth-service
+```
+
+Example with an explicit `--module` (always overrides auto-detection):
 
 ```bash
 gostarter new auth-service --module github.com/user/auth-service
@@ -119,11 +134,11 @@ On Windows, `make run` requires `make` to be installed. If you do not use `make`
 
 The `new` command supports these flags:
 
-| Flag | Required | Description |
-| --- | --- | --- |
-| `--module string` | Yes | Go module path for the new project, for example `github.com/user/auth-service`. |
-| `--skip-git` | No | Skip `git init`, `git add .`, and the initial commit. |
-| `--skip-tidy` | No | Skip `go mod tidy`. |
+| Flag              | Required | Description                                                                     |
+| ----------------- | -------- | ------------------------------------------------------------------------------- |
+| `--module string` | No       | Go module path for the new project, for example `github.com/user/auth-service`. Defaults to `github.com/<detected-github-username>/<project-name>` when omitted. |
+| `--skip-git`      | No       | Skip `git init`, `git add .`, and the initial commit.                           |
+| `--skip-tidy`     | No       | Skip `go mod tidy`.                                                             |
 
 Create a project without git initialization:
 
@@ -147,7 +162,7 @@ gostarter new report-service --module github.com/company/report-service --skip-g
 
 When you run `gostarter new`, GoStarter will:
 
-1. Validate the project name and module path.
+1. Validate the project name, and resolve the module path (auto-detected from your GitHub username when `--module` is omitted, see [Usage](#usage)).
 2. Clone the template from `github.com/azmiagr/golang-project-template`.
 3. Remove the template's `.git` directory.
 4. Update the module path in `go.mod`.

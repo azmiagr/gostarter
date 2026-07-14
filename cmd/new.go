@@ -1,8 +1,6 @@
 package cmd
 
 import (
-	"fmt"
-
 	"github.com/azmiagr/gostarter/internal/generator"
 	"github.com/spf13/cobra"
 )
@@ -19,7 +17,11 @@ var newCmd = &cobra.Command{
 		projectName := args[0]
 
 		if modulePath == "" {
-			return fmt.Errorf("module path is required, example: --module github.com/user/auth-service")
+			resolved, err := resolveModulePath(projectName)
+			if err != nil {
+				return err
+			}
+			modulePath = resolved
 		}
 
 		opts := generator.Options{
@@ -34,7 +36,7 @@ var newCmd = &cobra.Command{
 }
 
 func init() {
-	newCmd.Flags().StringVar(&modulePath, "module", "", "Go module path for the new project")
+	newCmd.Flags().StringVar(&modulePath, "module", "", "Go module path for the new project (default: github.com/<detected-github-username>/<project-name>)")
 	newCmd.Flags().BoolVar(&skipGit, "skip-git", false, "Skip git init")
 	newCmd.Flags().BoolVar(&skipTidy, "skip-tidy", false, "Skip go mod tidy")
 
